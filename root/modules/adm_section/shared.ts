@@ -107,4 +107,7 @@ export function paginate<T>(
 
 export function escapeContains(value: string) {
   return { contains: value, mode: "insensitive" as const };
+
+  // as const garante ao TypeScript que o valor "insensitive" seja lido como um tipo literal
+  // exato e não apenas uma string genérica, evitando erros de tipagem no Prisma
 }

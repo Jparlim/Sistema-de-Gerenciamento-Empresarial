@@ -20,6 +20,7 @@ const adminProjection = {
 export const serviceManagement = {
   async consultAllAdminsService(rawQuery: unknown) {
     const query = listQuerySchema.parse(rawQuery);
+    // apenas tipagem
     const where = query.search
       ? {
           OR: [
@@ -28,8 +29,11 @@ export const serviceManagement = {
           ],
         }
       : {};
+    // nome e email são possiveis valores de filtro
+    // scapeContains busca no banco entidades que tenham valores iguais aos dados enviados 
     const [total, items, activeOwnerCount] = await Promise.all([
       Prisma.admin.count({ where }),
+      // quantidade de entidades retornadas
       Prisma.admin.findMany({
         where,
         select: adminProjection,

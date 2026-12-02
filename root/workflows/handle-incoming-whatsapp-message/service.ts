@@ -6,55 +6,16 @@ import { ServicesClient } from "../../modules/cliente/Services.js";
 
 import { Type } from "@google/genai";
 
-type GeminiMessage = {
-  role: "user" | "model";
-  parts: [{ text: string }];
-};
-
-type Message = {
-  role: "user" | "model";
-  content: string;
-};
+const TypeMap = {
+  String: Type.STRING,
+  Number: Type.NUMBER,
+  Boolean: Type.BOOLEAN,
+} as const;
 
 const repository = new Repository();
 
-export async function handleIncomingWhatsappMessage(
-  key: string,
-  clientNumber: string,
-  companyNumber: string,
-  value: { role: "user" | "model"; content: string },
-) {
-  const history: GeminiMessage[] = await setInMemory(key, value).then((res) => {
-    return res
-      .map((item) => JSON.parse(item) as Message)
-      .map((item) => ({
-        role: item.role === "user" ? "user" : "model",
-        parts: [{ text: item.content }],
-      }));
-  });
-
-  const companyNumberfixed = companyNumber.replace(/\D/g, "");
-
-  const dataCompany = await repository
-    .getData(companyNumberfixed)
-    .then((res) => {
-      return res?.IA as GeminiType;
-    });
-
-  if (!dataCompany) {
-    throw new Error("IA of Company not found for the provided number");
-  } else if (dataCompany === undefined) {
-    throw new Error("Company data is undefined");
-    // criar uma IA de emergência para responder que a empresa não tem IA configurada
-  }
-
-  const TypeMap = {
-    String: Type.STRING,
-    Number: Type.NUMBER,
-    Boolean: Type.BOOLEAN,
-  } as const;
-
-  const dynamicProperties = {
+function dynamicProperties(dataCompany: GeminiType) {
+  return {
     ...Object.fromEntries(
       Object.entries(dataCompany.data).map(([key, value]) => [
         key,
@@ -66,12 +27,30 @@ export async function handleIncomingWhatsappMessage(
     nome: { type: TypeMap["String"] },
     resumo: { type: TypeMap["String"] },
   };
+}
 
-  const result = await GenerateResponse(
-    dataCompany,
-    dynamicProperties,
-    history,
-  );
+export async function handleIncomingWhatsappMessage(
+  key: string,
+  clientNumber: string,
+  companyNumber: string,
+  value: { role: "user" | "model"; content: string },
+) {
+  const memory = await setInMemory(key, value);
+
+  const dataCompany = await repository.getData(companyNumber).then((res) => {
+    return res?.IA as GeminiType;
+  });
+
+  if (!dataCompany) {
+    throw new Error("IA of Company not found for the provided number");
+  } else if (dataCompany === undefined) {
+    throw new Error("Company data is undefined");
+    // criar uma IA de emergência para responder que a empresa não tem IA configurada
+  }
+
+  const dynamicProps = dynamicProperties(dataCompany);
+
+  const result = await GenerateResponse(dataCompany, dynamicProps, memory);
 
   await setInMemory(key, { role: "model", content: result.response });
 
@@ -91,8 +70,6 @@ export async function handleIncomingWhatsappMessage(
       resumo: result.dataClient.resumo || "não identificado",
     });
   }
-
-  console.log(result.dataClient);
 
   return result;
 }

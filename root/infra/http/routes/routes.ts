@@ -15,7 +15,9 @@ import { manageAdmin_route } from "../../../modules/adm_section/Admin_Management
 import { invites_route } from "../../../modules/adm_section/invites_Management/route.js";
 import { historic_route } from "../../../modules/adm_section/historic_management/route.js";
 
-import { sendWhatsappTwilio } from "../../../integrations/whatsapp/twilio/send-whatsapp.js";
+// import { sendWhatsappTwilio } from "../../../integrations/whatsapp/twilio/send-whatsapp.js";
+
+import { whatsapp } from "../../../integrations/meta/whatsapp/service.js";
 
 import { middlewareValidatorAdm } from "../middleware/middlewareADM.js";
 
@@ -24,7 +26,9 @@ export async function Route(app: FastifyInstance) {
 
   app.register(User_Route);
   app.register(User_pending_Route);
-  app.register(sendWhatsappTwilio);
+  // app.register(sendWhatsappTwilio);
+
+  app.register(whatsapp);
 
   app.register(historic_route);
   app.register(invites_route);
