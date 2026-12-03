@@ -1,33 +1,21 @@
-import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { handleIncomingWhatsappMessage } from "../../../workflows/handle-incoming-whatsapp-message/service.js";
 import { receivedDataODT } from "./schema/schema.js";
+import { whatsapp } from "./controller.js";
 
-const verifyToken = process.env.VERIFY_TOKEN;
+export async function whatsappService({ object, entry }: receivedDataODT) {
+  const { text, from, type } = entry[0].changes[0].value.messages![0];
+  const { wa_id, profile } = entry[0].changes[0].value.contacts![0];
+  const { display_phone_number } = entry[0].changes[0].value.metadata;
 
-export function whatsapp(App: FastifyInstance) {
-  App.get("/whatsapp", (request: FastifyRequest, reply: FastifyReply) => {
-    const {
-      "hub.mode": mode,
-      "hub.challenge": challenge,
-      "hub.verify_token": token,
-    } = request.query as {
-      "hub.mode": string;
-      "hub.challenge": string;
-      "hub.verify_token": string;
-    };
+  const key = wa_id + "-" + display_phone_number;
 
-    if (mode === "subscribe" && token === verifyToken) {
-      console.log("WEBHOOK VERIFIED");
-      reply.status(200).send(challenge);
-    } else {
-      reply.status(403).send("Forbidden");
-    }
+  if (type !== "text") {
+    // retornar uma mensagem padrão informando que apenas mensagens de texto são aceitas
+    return;
+  }
+
+  return await handleIncomingWhatsappMessage(key, from!, display_phone_number, {
+    role: "user",
+    content: text!.body,
   });
-
-  App.post(
-    "/whatsapp",
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const data = request.body as receivedDataODT;
-      console.log(JSON.stringify(data, null, 2));
-    },
-  );
 }

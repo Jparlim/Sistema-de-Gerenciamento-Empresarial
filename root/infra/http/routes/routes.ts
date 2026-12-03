@@ -17,7 +17,7 @@ import { historic_route } from "../../../modules/adm_section/historic_management
 
 // import { sendWhatsappTwilio } from "../../../integrations/whatsapp/twilio/send-whatsapp.js";
 
-import { whatsapp } from "../../../integrations/meta/whatsapp/service.js";
+import { whatsapp } from "../../../integrations/meta/whatsapp/controller.js";
 
 import { middlewareValidatorAdm } from "../middleware/middlewareADM.js";
 

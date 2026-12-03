@@ -6,9 +6,16 @@ import jwt from "@fastify/jwt";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import { ErrorHandle } from "../error/errorHandle.js";
+import rawBody from "fastify-raw-body";
 
 const App = fastify({ logger: true });
 
+App.register(rawBody, {
+  field: "rawBody",
+  global: false,
+  encoding: false,
+  runFirst: true,
+});
 App.register(cors, {
   origin: true,
   credentials: true,

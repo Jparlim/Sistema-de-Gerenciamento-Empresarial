@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const receivedData = z.object({
-  object: z.string(),
+  object: z.literal("whatsapp_business_account"),
   entry: z.array(
     z.object({
       id: z.string(),

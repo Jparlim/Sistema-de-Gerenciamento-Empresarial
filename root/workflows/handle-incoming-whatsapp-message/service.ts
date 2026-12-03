@@ -3,8 +3,11 @@ import { setInMemory } from "../../providers/memory/redis/redis-memory.js";
 import { GenerateResponse } from "../../integrations/IA/gemini/gemini-provider.js";
 import { GeminiType } from "../../integrations/IA/gemini/schema/geminiSchema.js";
 import { ServicesClient } from "../../modules/cliente/Services.js";
+import { ServicesIA } from "../../modules/IA/Services.js";
+import { CompanyWithIAODT } from "./schema/schema.js";
 
 import { Type } from "@google/genai";
+import { AppError } from "../../infra/error/AppError.js";
 
 const TypeMap = {
   String: Type.STRING,
@@ -37,24 +40,39 @@ export async function handleIncomingWhatsappMessage(
 ) {
   const memory = await setInMemory(key, value);
 
-  const dataCompany = await repository.getData(companyNumber).then((res) => {
-    return res?.IA as GeminiType;
-  });
+  const company: CompanyWithIAODT = await repository.getData(companyNumber);
 
-  if (!dataCompany) {
-    throw new Error("IA of Company not found for the provided number");
-  } else if (dataCompany === undefined) {
-    throw new Error("Company data is undefined");
-    // criar uma IA de emergência para responder que a empresa não tem IA configurada
+  if (!company) {
+    throw new AppError(404, "Company not found");
+    // criar uma empresa com o numero de teste da meta para testar a IA
+    // aida esta dando erro pois a empresa não existe
   }
 
-  const dynamicProps = dynamicProperties(dataCompany);
+  if (!company?.IA) {
+    await repository.create(
+      {
+        nomeEmpresa: company!.nome,
+        instructions:
+          "Você é um assistente virtual que ajuda a coletar informações de clientes para uma empresa. Seu objetivo é fazer perguntas relevantes para obter os dados necessários do cliente. As informações coletadas devem ser armazenadas em um objeto chamado 'dataClient'.",
+        nomeIA: "Assistente Virtual",
+        data: {
+          nome: "String",
+          resumo: "String",
+        },
+      },
+      company?.id!,
+    );
+  }
 
-  const result = await GenerateResponse(dataCompany, dynamicProps, memory);
+  const dynamicProps = dynamicProperties(company!.IA as GeminiType);
+
+  const result = await GenerateResponse(
+    company!.IA as GeminiType,
+    dynamicProps,
+    memory,
+  );
 
   await setInMemory(key, { role: "model", content: result.response });
-
-  // verificar se todos os campos do dataClient são diferentes de "null"
 
   const verify = Object.entries(result.dataClient).every(
     ([, value]) => value !== "null",
@@ -62,12 +80,12 @@ export async function handleIncomingWhatsappMessage(
 
   if (verify === true) {
     await ServicesClient.CreateServicesWithAI({
-      nome: result.dataClient.nome || "não identificado",
-      contato: clientNumber || "não identificado",
+      nome: result.dataClient.nome,
+      contato: clientNumber,
       status: "Em Negociação",
-      companyId: dataCompany.companyId,
-      dados: result.dataClient || null,
-      resumo: result.dataClient.resumo || "não identificado",
+      companyId: company?.id!,
+      dados: result.dataClient,
+      resumo: result.dataClient.resumo,
     });
   }
 

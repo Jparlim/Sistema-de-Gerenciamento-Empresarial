@@ -7,6 +7,8 @@ const repository = new RepositoryIA();
 
 export const ServicesIA = {
   async CreateServices(data: SchemaCreateIAType, companyID: number) {
+    if (!companyID) throw new AppError(400, "ID da empresa não fornecido!");
+
     const verify = await Prisma.company.findUnique({
       where: {
         id: Number(companyID),
@@ -17,12 +19,14 @@ export const ServicesIA = {
     });
 
     if (!verify) {
-      throw new Error("Empresa não encontrada!");
+      throw new AppError(404, "Empresa não encontrada!");
     }
 
     if (verify.IA) {
-      console.log(verify.IA);
-      throw new Error("Configuração de IA já existe para esta empresa!");
+      throw new AppError(
+        400,
+        "Configuração de IA já existe para esta empresa!",
+      );
     }
 
     return await repository.create(data, companyID);
