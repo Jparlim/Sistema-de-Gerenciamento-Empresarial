@@ -1,10 +1,8 @@
 import { RepositoryAdm } from "./Repository.js";
-import bcrypt from "bcrypt";
-
 const repository = new RepositoryAdm();
 
 export const ServiceAdm = {
-  async CreateService(email: string, IdCreator: number) {
+  async CreateService(email: string, nome: string, IdCreator: number) {
     const validateNewEmail = await repository.FindAdminByEmail(email);
 
     const validadeCreator = await repository.FindAdminById(IdCreator);
@@ -15,8 +13,6 @@ export const ServiceAdm = {
     if (validateNewEmail) {
       throw new Error("Email já cadastrado!");
     }
-
-    // enviar o email para o email informado com um link de confirmação para criar a senha do novo administrador
 
     return true;
   },

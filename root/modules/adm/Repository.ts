@@ -4,6 +4,10 @@ export class RepositoryAdm {
   // async CreateAdmin(email: string, senha: string) {
   //   return await Prisma.admin.create({
   //     data: {
+<<<<<<< HEAD
+=======
+  //       nome: "usuario teste",
+>>>>>>> 0d4b0ca4c08c0ba367ca691f44ecd55af948e48a
   //       email: email,
   //       senha: senha,
   //     },
