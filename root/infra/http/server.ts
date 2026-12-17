@@ -38,7 +38,10 @@ App.register(Route);
 
 const start = async () => {
   try {
-    await App.listen({ port: 8888, host: "0.0.0.0" });
+    await App.listen({
+      port: Number(process.env.PORT) || 8888,
+      host: "0.0.0.0",
+    });
     console.log(
       `Back-end:  ${process.env.SERVER_ORIGIN?.split(",")}
       Front-end: ${process.env.CORS_ORIGIN?.split(",")}`,
