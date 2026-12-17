@@ -1,6 +1,5 @@
 import { handleIncomingWhatsappMessage } from "../../../workflows/handle-incoming-whatsapp-message/service.js";
 import { receivedDataODT } from "./schema/schema.js";
-import { whatsapp } from "./controller.js";
 
 export async function whatsappService({ object, entry }: receivedDataODT) {
   const { text, from, type } = entry[0].changes[0].value.messages![0];

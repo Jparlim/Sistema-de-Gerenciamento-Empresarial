@@ -3,7 +3,6 @@ import { receivedDataODT, receivedData } from "./schema/schema.js";
 import { whatsappService } from "./service.js";
 import { AppError } from "../../../infra/error/AppError.js";
 import { validateSignature } from "./validate.js";
-import { CompanyWithIA } from "./schema/schema.js";
 
 const verifyToken = process.env.VERIFY_TOKEN;
 

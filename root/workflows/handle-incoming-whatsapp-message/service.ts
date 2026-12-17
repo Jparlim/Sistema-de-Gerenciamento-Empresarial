@@ -3,8 +3,7 @@ import { setInMemory } from "../../providers/memory/redis/redis-memory.js";
 import { GenerateResponse } from "../../integrations/IA/gemini/gemini-provider.js";
 import { GeminiType } from "../../integrations/IA/gemini/schema/geminiSchema.js";
 import { ServicesClient } from "../../modules/cliente/Services.js";
-import { ServicesIA } from "../../modules/IA/Services.js";
-import { CompanyWithIAODT } from "./schema/schema.js";
+import { CompanyWithIA } from "./schema/schema.js";
 
 import { Type } from "@google/genai";
 import { AppError } from "../../infra/error/AppError.js";
@@ -40,7 +39,7 @@ export async function handleIncomingWhatsappMessage(
 ) {
   const memory = await setInMemory(key, value);
 
-  const company: CompanyWithIAODT = await repository.getData(companyNumber);
+  const company: CompanyWithIA = await repository.getData(companyNumber);
 
   if (!company) {
     throw new AppError(404, "Company not found");
